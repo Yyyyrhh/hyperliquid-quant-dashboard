@@ -1,5 +1,7 @@
 # Hyperliquid Quant Starter
 
+**English** | [简体中文](./README.zh-CN.md)
+
 An open-source, cross-platform quantitative trading engineering starter kit featuring:
 
 - **Strictly Causal Data Hygiene (`data_hygiene.py`)**: Backward-only higher-timeframe alignment (`merge_asof` on `close_ts`), disconnect gap detection, and rolling MAD return winsorization with zero look-ahead bias.
