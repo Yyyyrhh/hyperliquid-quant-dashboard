@@ -1,0 +1,12 @@
+services:
+  quant-starter:
+    build: .
+    container_name: hyperliquid-quant-starter
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - WEB_HOST=0.0.0.0
+      - WEB_PORT=8090
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8090}:8090"

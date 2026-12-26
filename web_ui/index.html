@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyperliquid Quant Starter</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121826;
+      --border: #232d42;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .title h1 { margin: 0; font-size: 22px; }
+    .title p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .lang-switch {
+      display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--card);
+    }
+    .lang-switch button {
+      border: 0; background: transparent; color: var(--muted); padding: 6px 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .lang-switch button.active { background: var(--accent); color: #06101b; }
+    input[type="password"] {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 155px;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-danger { color: var(--red); border-color: rgba(239, 68, 68, 0.4); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .card .label { font-size: 12px; color: var(--muted); }
+    .card .value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .section-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .section-grid { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 15px; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .pill-long { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+    .pill-short { background: rgba(239, 68, 68, 0.16); color: var(--red); }
+    .pill-flat { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+    .log-list { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .log-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .log-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .log-time { color: var(--muted); }
+    .log-detail { color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #1e293b; border: 1px solid var(--accent);
+      color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 12px; display: none;
+    }
+    footer {
+      margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h1 id="app-title">Hyperliquid Quant Starter</h1>
+          <span class="badge" id="mode-badge">MOCK DEMO MODE</span>
+        </div>
+        <p id="app-subtitle">Open-Source Monitoring Dashboard & Execution Skeleton</p>
+      </div>
+      <div class="controls">
+        <div class="lang-switch" title="Hot-swap language without restart">
+          <button id="btn-lang-en" onclick="switchLang('en')">EN</button>
+          <button id="btn-lang-zh" onclick="switchLang('zh-CN')">中文</button>
+        </div>
+        <input id="token-input" type="password" placeholder="Control Token" />
+        <button class="btn" id="btn-pause" onclick="togglePause()">Pause</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label" id="lbl-status">Engine Status</div>
+        <div class="value" id="val-status" style="font-size:16px;">--</div>
+        <div class="label" style="margin-top:6px;" id="val-updated">--</div>
+      </div>
+      <div class="card">
+        <div class="label" id="lbl-equity">Demo Equity (USD)</div>
+        <div class="value" id="val-equity">$0.00</div>
+      </div>
+      <div class="card">
+        <div class="label" id="lbl-pnl">Realized PnL</div>
+        <div class="value" id="val-pnl">$0.00 (0.00%)</div>
+      </div>
+      <div class="card">
+        <div class="label" id="lbl-upnl">Unrealized PnL</div>
+        <div class="value" id="val-upnl">$0.00</div>
+      </div>
+    </div>
+
+    <div class="section-grid">
+      <div class="card">
+        <h2 id="hdr-positions">Mock Open Positions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th id="th-coin">Asset</th>
+              <th id="th-side">Side</th>
+              <th id="th-size">Size</th>
+              <th id="th-entry">Entry</th>
+              <th id="th-mark">Mark</th>
+              <th id="th-upnl">uPnL</th>
+              <th id="th-action">Action</th>
+            </tr>
+          </thead>
+          <tbody id="positions-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 id="hdr-signals">EMA Crossover Demo Signals</h2>
+        <table>
+          <thead>
+            <tr>
+              <th id="th-sig-coin">Asset</th>
+              <th id="th-sig-price">Price</th>
+              <th id="th-sig-ema">Fast / Slow EMA</th>
+              <th id="th-sig-dir">Signal</th>
+            </tr>
+          </thead>
+          <tbody id="signals-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="hdr-logs">Live Event Logs (Hot-Swappable Language)</h2>
+      <div class="log-list" id="log-list"></div>
+    </div>
+
+    <footer>
+      <span id="ftr-note">Educational open-source starter. Mock data only — not financial advice.</span>
+      <span id="ftr-lang">Hot-swap i18n · No restart required</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const UI_TEXT = {
+      "en": {
+        tokenPlaceholder: "Control Token",
+        pause: "Pause",
+        resume: "Resume",
+        status: "Engine Status",
+        updated: "Last update: ",
+        equity: "Demo Equity (USD)",
+        pnl: "Realized PnL",
+        upnl: "Unrealized PnL",
+        positions: "Mock Open Positions",
+        signals: "EMA Crossover Demo Signals",
+        logs: "Live Event Logs (Hot-Swappable Language)",
+        asset: "Asset",
+        side: "Side",
+        size: "Size",
+        entry: "Entry",
+        mark: "Mark",
+        action: "Action",
+        price: "Price",
+        ema: "Fast / Slow EMA",
+        signal: "Signal",
+        closeBtn: "Close",
+        noPos: "No open mock positions.",
+        noLogs: "Waiting for events...",
+        long: "LONG",
+        short: "SHORT",
+        flat: "FLAT",
+        footerNote: "Educational open-source starter. Mock data only — not financial advice.",
+        footerLang: "Hot-swap i18n · No restart required",
+        langSwitched: "Switched to English (no restart)"
+      },
+      "zh-CN": {
+        tokenPlaceholder: "输入控制密码",
+        pause: "暂停",
+        resume: "恢复",
+        status: "引擎状态",
+        updated: "最后更新：",
+        equity: "模拟净值 (USD)",
+        pnl: "已实现盈亏",
+        upnl: "未实现盈亏",
+        positions: "模拟持仓",
+        signals: "EMA 金叉/死叉示例信号",
+        logs: "实时事件日志（支持语言热切换）",
+        asset: "标的",
+        side: "方向",
+        size: "数量",
+        entry: "均价",
+        mark: "标记价",
+        action: "操作",
+        price: "最新价",
+        ema: "快线 / 慢线 EMA",
+        signal: "信号",
+        closeBtn: "平仓",
+        noPos: "当前无模拟持仓。",
+        noLogs: "等待事件输出...",
+        long: "多头",
+        short: "空头",
+        flat: "观望",
+        footerNote: "开源教学脚手架，仅使用模拟数据，不构成任何投资建议。",
+        footerLang: "语言热插拔 · 无需重启任务",
+        langSwitched: "已切换为简体中文（无需重启）"
+      }
+    };
+
+    let currentLang = "en";
+    let isPaused = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function applyStaticText(lang) {
+      const tr = UI_TEXT[lang] || UI_TEXT["en"];
+      document.documentElement.lang = lang;
+      document.getElementById("btn-lang-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-lang-zh").classList.toggle("active", lang === "zh-CN");
+      document.getElementById("token-input").placeholder = tr.tokenPlaceholder;
+      document.getElementById("btn-pause").textContent = isPaused ? tr.resume : tr.pause;
+      document.getElementById("lbl-status").textContent = tr.status;
+      document.getElementById("lbl-equity").textContent = tr.equity;
+      document.getElementById("lbl-pnl").textContent = tr.pnl;
+      document.getElementById("lbl-upnl").textContent = tr.upnl;
+      document.getElementById("hdr-positions").textContent = tr.positions;
+      document.getElementById("hdr-signals").textContent = tr.signals;
+      document.getElementById("hdr-logs").textContent = tr.logs;
+      document.getElementById("th-coin").textContent = tr.asset;
+      document.getElementById("th-side").textContent = tr.side;
+      document.getElementById("th-size").textContent = tr.size;
+      document.getElementById("th-entry").textContent = tr.entry;
+      document.getElementById("th-mark").textContent = tr.mark;
+      document.getElementById("th-upnl").textContent = "uPnL";
+      document.getElementById("th-action").textContent = tr.action;
+      document.getElementById("th-sig-coin").textContent = tr.asset;
+      document.getElementById("th-sig-price").textContent = tr.price;
+      document.getElementById("th-sig-ema").textContent = tr.ema;
+      document.getElementById("th-sig-dir").textContent = tr.signal;
+      document.getElementById("ftr-note").textContent = tr.footerNote;
+      document.getElementById("ftr-lang").textContent = tr.footerLang;
+    }
+
+    async function switchLang(lang) {
+      const res = await fetch("/api/lang", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang })
+      });
+      if (res.ok) {
+        currentLang = lang;
+        applyStaticText(lang);
+        await fetchState();
+        showToast((UI_TEXT[lang] || UI_TEXT["en"]).langSwitched);
+      }
+    }
+
+    async function togglePause() {
+      const token = document.getElementById("token-input").value;
+      const res = await fetch("/api/toggle_pause", {
+        method: "POST",
+        headers: { "X-Token": token }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.detail || "Error");
+        return;
+      }
+      await fetchState();
+    }
+
+    async function closePos(coin) {
+      const token = document.getElementById("token-input").value;
+      const res = await fetch("/api/close_position", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Token": token },
+        body: JSON.stringify({ coin })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.detail || "Error");
+        return;
+      }
+      await fetchState();
+    }
+
+    async function fetchState() {
+      const res = await fetch("/api/state");
+      if (!res.ok) return;
+      const data = await res.json();
+      currentLang = data.lang || "en";
+      isPaused = !!data.is_paused;
+      const tr = UI_TEXT[currentLang] || UI_TEXT["en"];
+      applyStaticText(currentLang);
+
+      document.title = data.app_title;
+      document.getElementById("app-title").textContent = data.app_title;
+      document.getElementById("app-subtitle").textContent = data.app_subtitle;
+      document.getElementById("mode-badge").textContent = data.mode_badge;
+      document.getElementById("val-status").textContent = data.status_text;
+      document.getElementById("val-updated").textContent = tr.updated + data.last_update;
+      document.getElementById("val-equity").textContent = "$" + Number(data.current_equity).toLocaleString();
+
+      const pnlEl = document.getElementById("val-pnl");
+      pnlEl.textContent = `${data.pnl_usd >= 0 ? "+" : ""}$${data.pnl_usd.toFixed(2)} (${data.pnl_pct >= 0 ? "+" : ""}${data.pnl_pct.toFixed(2)}%)`;
+      pnlEl.className = "value " + (data.pnl_usd >= 0 ? "pos" : "neg");
+
+      const upnlEl = document.getElementById("val-upnl");
+      upnlEl.textContent = `${data.total_unrealized_pnl >= 0 ? "+" : ""}$${data.total_unrealized_pnl.toFixed(2)}`;
+      upnlEl.className = "value " + (data.total_unrealized_pnl >= 0 ? "pos" : "neg");
+
+      const posBody = document.getElementById("positions-body");
+      if (!data.positions.length) {
+        posBody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);">${tr.noPos}</td></tr>`;
+      } else {
+        posBody.innerHTML = data.positions.map(p => `
+          <tr>
+            <td><strong>${p.coin}</strong></td>
+            <td><span class="pill ${p.side === 'LONG' ? 'pill-long' : 'pill-short'}">${p.side === 'LONG' ? tr.long : tr.short}</span></td>
+            <td>${p.size}</td>
+            <td>${p.entry_price}</td>
+            <td>${p.mark_price}</td>
+            <td class="${p.unrealized_pnl >= 0 ? 'pos' : 'neg'}">${p.unrealized_pnl >= 0 ? '+' : ''}$${p.unrealized_pnl.toFixed(2)}</td>
+            <td><button class="btn btn-danger" onclick="closePos('${p.coin}')">${tr.closeBtn}</button></td>
+          </tr>
+        `).join("");
+      }
+
+      const sigBody = document.getElementById("signals-body");
+      sigBody.innerHTML = data.signals.map(s => {
+        const cls = s.direction > 0 ? "pill-long" : (s.direction < 0 ? "pill-short" : "pill-flat");
+        const label = s.direction > 0 ? tr.long : (s.direction < 0 ? tr.short : tr.flat);
+        return `
+          <tr>
+            <td><strong>${s.coin}</strong></td>
+            <td>${s.price}</td>
+            <td style="color:var(--muted);">${s.fast_ema} / ${s.slow_ema}</td>
+            <td><span class="pill ${cls}">${label}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      const logList = document.getElementById("log-list");
+      if (!data.logs.length) {
+        logList.innerHTML = `<div style="color:var(--muted);font-size:12px;">${tr.noLogs}</div>`;
+      } else {
+        logList.innerHTML = data.logs.map(l => `
+          <div class="log-item">
+            <div class="log-head">
+              <strong>[${l.tag}] ${l.title}</strong>
+              <span class="log-time">${l.time}</span>
+            </div>
+            <div class="log-detail">${l.detail}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    fetchState();
+    setInterval(fetchState, 2000);
+  </script>
+</body>
+</html>
