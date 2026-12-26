@@ -246,7 +246,8 @@
       }
     };
 
-    let currentLang = "en";
+    let currentLang = (() => { try { return localStorage.getItem("hl_starter_lang") || "en"; } catch (e) { return "en"; } })();
+    if (currentLang !== "en" && currentLang !== "zh-CN") currentLang = "en";
     let isPaused = false;
 
     function showToast(msg) {
@@ -293,6 +294,7 @@
       });
       if (res.ok) {
         currentLang = lang;
+        try { localStorage.setItem("hl_starter_lang", lang); } catch (e) {}
         applyStaticText(lang);
         await fetchState();
         showToast((UI_TEXT[lang] || UI_TEXT["en"]).langSwitched);
@@ -400,8 +402,15 @@
       }
     }
 
-    fetchState();
-    setInterval(fetchState, 2000);
+    (async function boot() {
+      applyStaticText(currentLang);
+      if (currentLang !== "en") {
+        await switchLang(currentLang);
+      } else {
+        await fetchState();
+      }
+      setInterval(fetchState, 2000);
+    })();
   </script>
 </body>
 </html>
