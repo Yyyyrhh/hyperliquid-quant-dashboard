@@ -93,12 +93,14 @@ def api_get_state():
         last_update = str(RUNTIME_STATE["last_update"])
         tick_count = int(RUNTIME_STATE["tick_count"])
         total_upnl = float(RUNTIME_STATE["total_unrealized_pnl"])
+        strategy_name = str(RUNTIME_STATE.get("strategy_name", "CustomStrategy"))
 
     return {
         "lang": lang,
         "app_title": t("app_title", lang),
         "app_subtitle": t("app_subtitle", lang),
         "mode_badge": t("mode_badge", lang),
+        "strategy_name": strategy_name,
         "is_paused": is_paused,
         "status_text": status_text,
         "last_update": last_update,
@@ -146,6 +148,7 @@ def api_close_position(payload: ActionPayload, x_token: Optional[str] = Header(d
         if coin not in RUNTIME_STATE["positions"]:
             raise HTTPException(status_code=404, detail=t("err_no_pos", lang, coin=coin))
         RUNTIME_STATE["positions"].pop(coin, None)
+        RUNTIME_STATE["pending_closes"].append(coin)
     push_log_event(
         "INFO",
         coin,

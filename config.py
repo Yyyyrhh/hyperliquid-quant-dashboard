@@ -20,8 +20,13 @@ WEB_HOST = os.getenv("WEB_HOST", "127.0.0.1")
 WEB_PORT = int(os.getenv("WEB_PORT", "8090"))
 WEB_TOKEN = os.getenv("WEB_DASHBOARD_TOKEN", "CHANGE_ME_DEMO_TOKEN")
 DEMO_EQUITY = float(os.getenv("DEMO_EQUITY", "10000.0"))
-DEMO_SYMBOLS = ("BTC", "ETH", "SOL", "ARB")
+DEMO_SYMBOLS = tuple(
+    s.strip().upper()
+    for s in os.getenv("SYMBOLS", "BTC,ETH,SOL,ARB").split(",")
+    if s.strip()
+)
 LOOP_INTERVAL_SEC = float(os.getenv("LOOP_INTERVAL_SEC", "3.0"))
+STRATEGY_SPEC = os.getenv("STRATEGY_SPEC", "demo_strategy:EmaCrossoverStrategy")
 
 
 @dataclass(frozen=True)
@@ -59,6 +64,7 @@ RUNTIME_STATE: dict = {
     "lang": DEFAULT_LANG,
     "is_paused": False,
     "mode": "DEMO_MOCK",
+    "strategy_name": "EmaCrossoverStrategy",
     "status_key": "status_running",
     "status_params": {},
     "last_update": "--",
@@ -67,7 +73,8 @@ RUNTIME_STATE: dict = {
     "current_equity": DEMO_EQUITY,
     "total_unrealized_pnl": 0.0,
     "positions": {},       # coin -> dict
-    "signals": {},         # coin -> dict
+    "signals": {},         # coin -> generic dict {coin, price, direction, target_weight, metrics}
+    "pending_closes": deque(),
     "equity_curve": deque(maxlen=120),
     "logs": deque(maxlen=120),
 }
